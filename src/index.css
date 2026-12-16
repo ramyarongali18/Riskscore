@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-slate-100 text-navy-900 font-sans;
+  }
+}
+
+/* Indic script support for Telugu, Hindi, Tamil, Kannada */
+:lang(te),
+:lang(hi),
+:lang(ta),
+:lang(kn) {
+  font-family: 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil',
+    'Noto Sans Kannada', 'Inter', system-ui, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(22, 40, 63, 0.18);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(22, 40, 63, 0.3);
+}
+
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
