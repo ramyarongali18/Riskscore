@@ -187,6 +187,46 @@ export interface Translation {
     rolePatient: string;
     errFields: string;
   };
+  portal: {
+    appointments: string;
+    requestTitle: string;
+    date: string;
+    reason: string;
+    reasonPlaceholder: string;
+    sendRequest: string;
+    statusPending: string;
+    statusApproved: string;
+    statusDeclined: string;
+    approve: string;
+    decline: string;
+    scheduleTitle: string;
+    noAppointments: string;
+    messages: string;
+    messagesSub: string;
+    typeMessage: string;
+    send: string;
+    noMessages: string;
+    documents: string;
+    attachFile: string;
+    uploading: string;
+    noDocuments: string;
+    download: string;
+    fileTooLarge: string;
+    uploadFailed: string;
+    medications: string;
+    medicationsSub: string;
+    addMedication: string;
+    medName: string;
+    dosage: string;
+    frequency: string;
+    instructions: string;
+    markTaken: string;
+    takenToday: string;
+    noMedications: string;
+    prescriptionTitle: string;
+    stopMed: string;
+    restartMed: string;
+  };
 }
 
 const en: Translation = {
@@ -401,6 +441,46 @@ const en: Translation = {
     roleDoctor: 'Doctor',
     rolePatient: 'Patient',
     errFields: 'Please fill in all fields.',
+  },
+  portal: {
+    appointments: 'Appointments',
+    requestTitle: 'Request follow-up appointment',
+    date: 'Preferred date',
+    reason: 'Reason',
+    reasonPlaceholder: 'Briefly describe why you need a follow-up...',
+    sendRequest: 'Send request',
+    statusPending: 'Pending',
+    statusApproved: 'Approved',
+    statusDeclined: 'Declined',
+    approve: 'Approve',
+    decline: 'Decline',
+    scheduleTitle: 'Appointment schedule',
+    noAppointments: 'No appointments yet.',
+    messages: 'Messages',
+    messagesSub: 'Secure conversation about care plans and reviews',
+    typeMessage: 'Type a message...',
+    send: 'Send',
+    noMessages: 'No messages yet. Start the conversation!',
+    documents: 'Documents',
+    attachFile: 'Attach document',
+    uploading: 'Uploading...',
+    noDocuments: 'No documents attached yet.',
+    download: 'Download',
+    fileTooLarge: 'File must be 10 MB or smaller.',
+    uploadFailed: 'Upload failed. Please try again.',
+    medications: 'Medications',
+    medicationsSub: 'Prescribed medications and daily dose tracking',
+    addMedication: 'Add medication',
+    medName: 'Medication',
+    dosage: 'Dosage',
+    frequency: 'Frequency',
+    instructions: 'Instructions',
+    markTaken: 'Mark taken',
+    takenToday: 'Taken today',
+    noMedications: 'No active medications.',
+    prescriptionTitle: 'Prescribe medication',
+    stopMed: 'Stop',
+    restartMed: 'Re-activate',
   },
   footer: 'RISKWISE AI — Final-year engineering demonstration. All patient data is synthetic.',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],

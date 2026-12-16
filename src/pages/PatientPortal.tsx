@@ -25,6 +25,10 @@ import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { patients } from '@/data/dashboardData';
 import { RiskBadge } from '@/components/common/Badges';
+import AppointmentsPanel from '@/components/portal/AppointmentsPanel';
+import MessagesPanel from '@/components/portal/MessagesPanel';
+import DocumentsPanel from '@/components/portal/DocumentsPanel';
+import MedicationsPanel from '@/components/portal/MedicationsPanel';
 
 interface Entry {
   id: string;
@@ -281,6 +285,13 @@ export default function PatientPortal() {
             </button>
           </form>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <MessagesPanel patientCode={code} />
+        <AppointmentsPanel patientCode={code} />
+        <MedicationsPanel patientCode={code} />
+        <DocumentsPanel patientCode={code} />
       </div>
     </div>
   );

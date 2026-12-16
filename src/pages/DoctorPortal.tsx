@@ -7,6 +7,10 @@ import { useLanguage } from '@/context/LanguageContext';
 import { patients } from '@/data/dashboardData';
 import type { RiskLevel } from '@/data/dashboardData';
 import { RiskBadge, TriageBadge } from '@/components/common/Badges';
+import AppointmentsPanel from '@/components/portal/AppointmentsPanel';
+import MessagesPanel from '@/components/portal/MessagesPanel';
+import DocumentsPanel from '@/components/portal/DocumentsPanel';
+import MedicationsPanel from '@/components/portal/MedicationsPanel';
 import type { Translation } from '@/translations/en';
 
 interface Review {
@@ -97,6 +101,13 @@ export default function DoctorPortal() {
             {t.nav.overview}
           </Link>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <AppointmentsPanel patientCode={selected.id} />
+        <MedicationsPanel patientCode={selected.id} />
+        <MessagesPanel patientCode={selected.id} />
+        <DocumentsPanel patientCode={selected.id} />
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
