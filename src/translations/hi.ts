@@ -254,6 +254,16 @@ const hi: Translation = {
     prescriptionTitle: 'दवा लिखें',
     stopMed: 'रोकें',
     restartMed: 'पुनः सक्रिय करें',
+    videoConsult: 'वीडियो परामर्श',
+    joinMeeting: 'मीटिंग में शामिल हों',
+    meetingLink: 'मीटिंग लिंक',
+    meetingPlaceholder: 'Google Meet या Zoom लिंक पेस्ट करें...',
+    saveLink: 'लिंक सहेजें',
+    exportCalendar: 'कैलेंडर में जोड़ें',
+    exportGoogle: 'Google कैलेंडर',
+    exportOutlook: 'Outlook',
+    reminderTitle: 'दवा अनुस्मारक',
+    reminderBody: 'आज लेने के लिए दवाएं बाकी हैं।',
   },
 };
 

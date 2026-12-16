@@ -10,6 +10,8 @@ import {
   Scale,
   Gauge,
   Stethoscope,
+  BellRing,
+  X,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -86,6 +88,28 @@ export default function PatientPortal() {
   const [form, setForm] = useState({ weight: '', systolic: '', steps: '', sleep: '', note: '' });
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
+  const [reminderHidden, setReminderHidden] = useState(false);
+  const [pendingDoses, setPendingDoses] = useState(0);
+
+  useEffect(() => {
+    if (!profile || profile.role !== 'patient') return;
+    const checkDoses = async () => {
+      const [medsRes, logsRes] = await Promise.all([
+        supabase.from('medications').select('id').eq('patient_code', code).eq('active', true),
+        supabase
+          .from('medication_logs')
+          .select('medication_id')
+          .eq('patient_code', code)
+          .eq('taken_date', new Date().toISOString().slice(0, 10)),
+      ]);
+      const medIds = (medsRes.data ?? []) as { id: string }[];
+      const takenIds = new Set(((logsRes.data ?? []) as { medication_id: string }[]).map((l) => l.medication_id));
+      setPendingDoses(medIds.filter((m) => !takenIds.has(m.id)).length);
+    };
+    checkDoses();
+    const timer = setInterval(checkDoses, 60_000);
+    return () => clearInterval(timer);
+  }, [code, profile]);
 
   const load = async () => {
     const [entriesRes, reviewsRes] = await Promise.all([
@@ -151,6 +175,26 @@ export default function PatientPortal() {
 
   return (
     <div className="space-y-6">
+      {profile?.role === 'patient' && pendingDoses > 0 && !reminderHidden && (
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-card">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+            <BellRing className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-amber-900">{t.portal.reminderTitle}</p>
+            <p className="text-xs text-amber-800">
+              {t.portal.reminderBody} ({pendingDoses})
+            </p>
+          </div>
+          <button
+            onClick={() => setReminderHidden(true)}
+            aria-label="Dismiss"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-amber-600 transition-colors hover:bg-amber-100"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-navy-900 sm:text-2xl">

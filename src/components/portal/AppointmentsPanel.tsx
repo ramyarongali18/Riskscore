@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CalendarPlus, Check, X, Loader2 } from 'lucide-react';
+import { CalendarPlus, Check, X, Loader2, Video, Link2, CalendarDays } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { googleCalendarUrl, outlookCalendarUrl } from '@/lib/calendar';
+import { queuePatientEmail } from '@/lib/alerts';
 
 interface Appointment {
   id: string;
@@ -10,6 +12,7 @@ interface Appointment {
   requested_date: string;
   reason: string;
   status: 'pending' | 'approved' | 'declined';
+  meeting_url: string | null;
   created_at: string;
 }
 
@@ -28,6 +31,7 @@ export default function AppointmentsPanel({ patientCode }: { patientCode: string
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [linkDrafts, setLinkDrafts] = useState<Record<string, string>>({});
 
   const load = async () => {
     const { data } = await supabase
@@ -68,12 +72,36 @@ export default function AppointmentsPanel({ patientCode }: { patientCode: string
   };
 
   const decide = async (id: string, status: 'approved' | 'declined') => {
-    await supabase
+    const target = items.find((a) => a.id === id);
+    const { error: updErr } = await supabase
       .from('appointments')
       .update({ status, doctor_id: profile?.id ?? null })
       .eq('id', id);
+    if (!updErr && status === 'approved' && target) {
+      await queuePatientEmail(profile, {
+        kind: 'appointment_approved',
+        patientCode: patientCode,
+        subject: `Follow-up appointment approved — ${target.requested_date}`,
+        body: `Your follow-up appointment requested for ${target.requested_date} has been approved by your doctor. Reason: ${target.reason}. Open your patient portal to see the details and join the video consultation when it is time.`,
+      });
+    }
     load();
   };
+
+  const saveLink = async (id: string) => {
+    const url = (linkDrafts[id] ?? '').trim();
+    if (!url) return;
+    await supabase.from('appointments').update({ meeting_url: url }).eq('id', id);
+    setLinkDrafts((d) => ({ ...d, [id]: '' }));
+    load();
+  };
+
+  const calendarExport = (a: Appointment, url: string) => {
+    window.open(url, '_blank', 'noopener');
+  };
+
+  const calTitle = (a: Appointment) =>
+    `RISKWISE AI — ${t.portal.videoConsult} (${a.patient_code})`;
 
   const statusLabel = (s: Appointment['status']) =>
     s === 'pending' ? t.portal.statusPending : s === 'approved' ? t.portal.statusApproved : t.portal.statusDeclined;
@@ -129,37 +157,94 @@ export default function AppointmentsPanel({ patientCode }: { patientCode: string
           </p>
         ) : (
           items.map((a) => (
-            <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-navy-900">
-                  {new Date(a.requested_date + 'T00:00:00').toLocaleDateString(undefined, {
-                    weekday: 'short',
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
-                  })}
-                </p>
-                <p className="truncate text-xs text-slate-500">{a.reason}</p>
+            <div key={a.id} className="rounded-xl border border-slate-100 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-navy-900">
+                    {new Date(a.requested_date + 'T00:00:00').toLocaleDateString(undefined, {
+                      weekday: 'short',
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </p>
+                  <p className="truncate text-xs text-slate-500">{a.reason}</p>
+                </div>
+                <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 ring-inset ${statusStyle[a.status]}`}>
+                  {statusLabel(a.status)}
+                </span>
+                {isDoctor && a.status === 'pending' && (
+                  <div className="flex gap-1.5">
+                    <button
+                      onClick={() => decide(a.id, 'approved')}
+                      title={t.portal.approve}
+                      className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition-colors hover:bg-emerald-100"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      onClick={() => decide(a.id, 'declined')}
+                      title={t.portal.decline}
+                      className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-red-500 transition-colors hover:bg-red-100"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
-              <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 ring-inset ${statusStyle[a.status]}`}>
-                {statusLabel(a.status)}
-              </span>
-              {isDoctor && a.status === 'pending' && (
-                <div className="flex gap-1.5">
-                  <button
-                    onClick={() => decide(a.id, 'approved')}
-                    title={t.portal.approve}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition-colors hover:bg-emerald-100"
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    onClick={() => decide(a.id, 'declined')}
-                    title={t.portal.decline}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-red-500 transition-colors hover:bg-red-100"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
+
+              {a.status === 'approved' && (
+                <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                  {a.meeting_url ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={a.meeting_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-700"
+                      >
+                        <Video className="h-3.5 w-3.5" />
+                        {t.portal.joinMeeting}
+                      </a>
+                      <div className="relative">
+                        <CalendarDays className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                        <select
+                          value=""
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            if (v === 'google') calendarExport(a, googleCalendarUrl({ title: calTitle(a), date: a.requested_date, details: a.reason, location: a.meeting_url ?? undefined }));
+                            if (v === 'outlook') calendarExport(a, outlookCalendarUrl({ title: calTitle(a), date: a.requested_date, details: a.reason, location: a.meeting_url ?? undefined }));
+                          }}
+                          className="appearance-none rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-6 text-xs font-medium text-navy-800 transition-colors hover:bg-slate-50 focus:outline-none"
+                        >
+                          <option value="">{t.portal.exportCalendar}</option>
+                          <option value="google">{t.portal.exportGoogle}</option>
+                          <option value="outlook">{t.portal.exportOutlook}</option>
+                        </select>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-slate-400">{t.portal.videoConsult}: —</p>
+                  )}
+                  {isDoctor && (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="url"
+                        value={linkDrafts[a.id] ?? ''}
+                        onChange={(e) => setLinkDrafts((d) => ({ ...d, [a.id]: e.target.value }))}
+                        placeholder={t.portal.meetingPlaceholder}
+                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-navy-900 placeholder:text-slate-400 focus:border-teal-400 focus:bg-white focus:outline-none"
+                      />
+                      <button
+                        onClick={() => saveLink(a.id)}
+                        title={t.portal.saveLink}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100"
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                        {t.portal.saveLink}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

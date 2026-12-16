@@ -254,6 +254,16 @@ const ta: Translation = {
     prescriptionTitle: 'மருந்து பரிந்துரை',
     stopMed: 'நிறுத்து',
     restartMed: 'மீண்டும் செயல்படுத்து',
+    videoConsult: 'வீடியோ ஆலோசனை',
+    joinMeeting: 'கூட்டத்தில் சேரவும்',
+    meetingLink: 'கூட்ட இணைப்பு',
+    meetingPlaceholder: 'Google Meet அல்லது Zoom இணைப்பை ஒட்டவும்...',
+    saveLink: 'இணைப்பைச் சேமி',
+    exportCalendar: 'நாட்காட்டியில் சேர்க்கவும்',
+    exportGoogle: 'Google நாட்காட்டி',
+    exportOutlook: 'Outlook',
+    reminderTitle: 'மருந்து நினைவூட்டல்',
+    reminderBody: 'இன்று எடுக்க வேண்டிய மருந்துகள் உள்ளன.',
   },
 };
 

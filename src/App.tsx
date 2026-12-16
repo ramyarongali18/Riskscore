@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Route, BrowserRouter, Routes, Navigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Route, BrowserRouter, Routes, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LanguageProvider, useLanguage } from '@/context/LanguageContext';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import Sidebar from '@/components/layout/Sidebar';
@@ -39,17 +39,28 @@ function Shell() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { t } = useLanguage();
+  const { profile } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isPatient = profile?.role === 'patient';
+  const patientAllowed = !isPatient || location.pathname.startsWith('/patient') || location.pathname.startsWith('/signin');
+
+  useEffect(() => {
+    if (isPatient && !patientAllowed) navigate('/patient', { replace: true });
+  }, [isPatient, patientAllowed, navigate, location.pathname]);
 
   return (
     <div className="min-h-screen bg-slate-100">
-      <Sidebar
-        collapsed={collapsed}
-        mobileOpen={mobileOpen}
-        onToggleCollapse={() => setCollapsed((c) => !c)}
-        onCloseMobile={() => setMobileOpen(false)}
-      />
-      <div className={`flex min-h-screen flex-col transition-[padding] duration-300 ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-64'}`}>
-        <TopNavbar onOpenMobileSidebar={() => setMobileOpen(true)} />
+      {patientAllowed && (
+        <Sidebar
+          collapsed={collapsed}
+          mobileOpen={mobileOpen}
+          onToggleCollapse={() => setCollapsed((c) => !c)}
+          onCloseMobile={() => setMobileOpen(false)}
+        />
+      )}
+      <div className={`flex min-h-screen flex-col transition-[padding] duration-300 ${patientAllowed && (collapsed ? 'lg:pl-[76px]' : 'lg:pl-64')}`}>
+        <TopNavbar onOpenMobileSidebar={patientAllowed ? () => setMobileOpen(true) : undefined} />
         <main className="flex-1 px-4 py-6 sm:px-6">
           <Routes>
             <Route path="/" element={<Dashboard />} />

@@ -1,0 +1,2 @@
+[functions.email-alerts]
+verify_jwt = true

@@ -3,6 +3,7 @@ import { Pill, Plus, Check, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { queuePatientEmail } from '@/lib/alerts';
 
 interface Medication {
   id: string;
@@ -73,6 +74,12 @@ export default function MedicationsPanel({ patientCode }: { patientCode: string 
     }
     setForm({ name: '', dosage: '', frequency: '', instructions: '' });
     setShowForm(false);
+    await queuePatientEmail(profile, {
+      kind: 'prescription_added',
+      patientCode,
+      subject: `New prescription: ${form.name.trim()}`,
+      body: `Your doctor has added a new prescription: ${form.name.trim()} (${form.dosage.trim()}), ${form.frequency.trim()}. ${form.instructions.trim() ? `Instructions: ${form.instructions.trim()}.` : ''} Open your patient portal to view it and log your daily doses.`,
+    });
     load();
   };
 

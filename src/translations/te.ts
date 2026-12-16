@@ -254,6 +254,16 @@ const te: Translation = {
     prescriptionTitle: 'మందు సూచించండి',
     stopMed: 'ఆపు',
     restartMed: 'తిరిగి సక్రియం చేయి',
+    videoConsult: 'వీడియో సంప్రదింపు',
+    joinMeeting: 'మీటింగ్‌లో చేరండి',
+    meetingLink: 'మీటింగ్ లింక్',
+    meetingPlaceholder: 'Google Meet లేదా Zoom లింక్ పేస్ట్ చేయండి...',
+    saveLink: 'లింక్ సేవ్ చేయండి',
+    exportCalendar: 'క్యాలెండర్‌లో జోడించండి',
+    exportGoogle: 'Google క్యాలెండర్',
+    exportOutlook: 'Outlook',
+    reminderTitle: 'మందుల గుర్తు',
+    reminderBody: 'ఈ రోజు తీసుకోవలసిన మందులు ఉన్నాయి.',
   },
 };
 

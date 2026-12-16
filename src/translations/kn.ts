@@ -254,6 +254,16 @@ const kn: Translation = {
     prescriptionTitle: 'ಔಷಧಿ ಸೂಚಿಸಿ',
     stopMed: 'ನಿಲ್ಲಿಸಿ',
     restartMed: 'ಪುನಃ ಸಕ್ರಿಯಗೊಳಿಸಿ',
+    videoConsult: 'ವೀಡಿಯೊ ಸಮಾಲೋಚನೆ',
+    joinMeeting: 'ಸಭೆಗೆ ಸೇರಿ',
+    meetingLink: 'ಸಭೆಯ ಲಿಂಕ್',
+    meetingPlaceholder: 'Google Meet ಅಥವಾ Zoom ಲಿಂಕ್ ಅಂಟಿಸಿ...',
+    saveLink: 'ಲಿಂಕ್ ಉಳಿಸಿ',
+    exportCalendar: 'ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ',
+    exportGoogle: 'Google ಕ್ಯಾಲೆಂಡರ್',
+    exportOutlook: 'Outlook',
+    reminderTitle: 'ಔಷಧಿ ಜ್ಞಾಪನೆ',
+    reminderBody: 'ಇಂದು ತೆಗೆದುಕೊಳ್ಳಬೇಕಾದ ಔಷಧಿಗಳಿವೆ.',
   },
 };
 

@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLanguage, languages } from '@/context/LanguageContext';
 
 interface TopNavbarProps {
-  onOpenMobileSidebar: () => void;
+  onOpenMobileSidebar?: () => void;
 }
 
 function useClickOutside<T extends HTMLElement>(onOutside: () => void) {
@@ -216,8 +216,10 @@ function ProfileDropdown() {
 
 export default function TopNavbar({ onOpenMobileSidebar }: TopNavbarProps) {
   const { t, lang } = useLanguage();
+  const { profile } = useAuth();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const isPatient = profile?.role === 'patient';
 
   const dateStr = new Date().toLocaleDateString(lang, {
     weekday: 'long',
@@ -234,13 +236,15 @@ export default function TopNavbar({ onOpenMobileSidebar }: TopNavbarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
-        <button
-          onClick={onOpenMobileSidebar}
-          className="rounded-xl border border-slate-200 bg-white p-2.5 text-navy-700 transition-colors hover:bg-slate-50 lg:hidden"
-          aria-label="Open menu"
-        >
-          <Menu className="h-[18px] w-[18px]" />
-        </button>
+        {onOpenMobileSidebar && (
+          <button
+            onClick={onOpenMobileSidebar}
+            className="rounded-xl border border-slate-200 bg-white p-2.5 text-navy-700 transition-colors hover:bg-slate-50 lg:hidden"
+            aria-label="Open menu"
+          >
+            <Menu className="h-[18px] w-[18px]" />
+          </button>
+        )}
 
         <div className="hidden min-w-0 xl:block">
           <p className="truncate text-sm font-semibold text-navy-900">{t.welcomeBack}</p>
@@ -249,17 +253,19 @@ export default function TopNavbar({ onOpenMobileSidebar }: TopNavbarProps) {
           </p>
         </div>
 
-        <div className="relative ml-auto w-full max-w-xs sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && submitSearch()}
-            placeholder={t.searchPlaceholder}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-navy-900 placeholder:text-slate-400 transition-colors focus:border-teal-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
-          />
-        </div>
+        {!isPatient && (
+          <div className="relative ml-auto w-full max-w-xs sm:max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && submitSearch()}
+              placeholder={t.searchPlaceholder}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-navy-900 placeholder:text-slate-400 transition-colors focus:border-teal-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
+            />
+          </div>
+        )}
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSelector />

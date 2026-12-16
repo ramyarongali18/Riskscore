@@ -226,6 +226,16 @@ export interface Translation {
     prescriptionTitle: string;
     stopMed: string;
     restartMed: string;
+    videoConsult: string;
+    joinMeeting: string;
+    meetingLink: string;
+    meetingPlaceholder: string;
+    saveLink: string;
+    exportCalendar: string;
+    exportGoogle: string;
+    exportOutlook: string;
+    reminderTitle: string;
+    reminderBody: string;
   };
 }
 
@@ -481,6 +491,16 @@ const en: Translation = {
     prescriptionTitle: 'Prescribe medication',
     stopMed: 'Stop',
     restartMed: 'Re-activate',
+    videoConsult: 'Video consultation',
+    joinMeeting: 'Join meeting',
+    meetingLink: 'Meeting link',
+    meetingPlaceholder: 'Paste Google Meet or Zoom link...',
+    saveLink: 'Save link',
+    exportCalendar: 'Add to calendar',
+    exportGoogle: 'Google Calendar',
+    exportOutlook: 'Outlook',
+    reminderTitle: 'Medication reminder',
+    reminderBody: 'You have medications waiting to be taken today.',
   },
   footer: 'RISKWISE AI — Final-year engineering demonstration. All patient data is synthetic.',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
